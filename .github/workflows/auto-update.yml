@@ -1,0 +1,54 @@
+name: Merge upstream Folia
+
+# Qanvas is a fork of PaperMC/Folia. Upstream (and with it the pinned Paper commit in
+# gradle.properties) is updated by merging Folia, not by bumping paperRef by hand.
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 0 * * *"
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Checkout Qanvas Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git User Details
+        run: |
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+
+      - name: Merge upstream Folia
+        run: |
+          git remote add upstream https://github.com/PaperMC/Folia.git
+          git fetch upstream ver/26.3.x
+          if git merge-base --is-ancestor upstream/ver/26.3.x HEAD; then
+            echo "Already up to date with Folia ver/26.3.x"
+            exit 1
+          fi
+          # A merge conflict (build files, patches, ...) fails the job: resolve it locally.
+          git merge --no-edit upstream/ver/26.3.x
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Apply Patches
+        run: |
+          chmod +x gradlew
+          ./gradlew applyAllPatches
+
+      - name: Build
+        run: ./gradlew build -x test
+
+      - name: Push
+        run: git push
