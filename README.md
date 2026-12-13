@@ -9,7 +9,7 @@
 
 ---
 
-**Qanvas** is a fork of [Folia](https://github.com/PaperMC/Folia) (regionised multithreading on top of Paper).
+**Qanvas** is a fork of [Folia](https://github.com/PaperMC/Folia) (regionised multithreading on top of Paper) for CrayonSMP.
 
 > Folia only loads plugins that are explicitly marked with `folia-supported: true`.
 
